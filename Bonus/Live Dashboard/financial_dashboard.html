@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Financial Document Intelligence Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #1f2937;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 24px 40px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: #d1d5db;
+    }
+
+    main {
+      padding: 30px 40px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .card p {
+      margin: 10px 0 0;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .chart-box {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+
+    .chart-box h2 {
+      margin-top: 0;
+      font-size: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #111827;
+      color: white;
+    }
+
+    tr:hover {
+      background: #f9fafb;
+    }
+
+    .summary {
+      max-width: 420px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Financial Document Intelligence Dashboard</h1>
+    <p>Live dashboard powered by Google Sheets, n8n, Gemini API, and the Metadata API</p>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card">
+        <h3>Total Documents</h3>
+        <p id="totalDocs">0</p>
+      </div>
+
+      <div class="card">
+        <h3>High Risk</h3>
+        <p id="highRisk">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Confidential</h3>
+        <p id="confidentialDocs">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Average Confidence</h3>
+        <p id="avgConfidence">0%</p>
+      </div>
+    </section>
+
+    <section class="charts">
+      <div class="chart-box">
+        <h2>Documents by Classification</h2>
+        <canvas id="classificationChart"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h2>Documents by Department</h2>
+        <canvas id="departmentChart"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h2>Risk Level Distribution</h2>
+        <canvas id="riskChart"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h2>Sensitivity Distribution</h2>
+        <canvas id="sensitivityChart"></canvas>
+      </div>
+    </section>
+
+    <section>
+      <h2>Recent Processed Documents</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Processed At</th>
+            <th>Filename</th>
+            <th>Classification</th>
+            <th>Department</th>
+            <th>Risk</th>
+            <th>Summary</th>
+          </tr>
+        </thead>
+        <tbody id="recentTable"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRjGx2h1_bWTSztiKlDlAR90O1o_VtrX6DOy7ATbogu11Gmlr0k8IdptocejBYSDhbJCyN3QeqMolBR/pub?gid=0&single=true&output=csv";
+
+    async function loadCSV() {
+      const response = await fetch(SHEET_CSV_URL);
+      const text = await response.text();
+      return parseCSV(text);
+    }
+
+    function parseCSV(csvText) {
+      const rows = csvText.trim().split("\n").map(row => splitCSVRow(row));
+      const headers = rows[0].map(h => h.trim());
+
+      return rows.slice(1).map(row => {
+        const obj = {};
+        headers.forEach((header, index) => {
+          obj[header] = row[index] ? row[index].trim() : "";
+        });
+        return obj;
+      });
+    }
+
+    function splitCSVRow(row) {
+      const result = [];
+      let current = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < row.length; i++) {
+        const char = row[i];
+
+        if (char === '"') {
+          insideQuotes = !insideQuotes;
+        } else if (char === "," && !insideQuotes) {
+          result.push(current);
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      result.push(current);
+      return result;
+    }
+
+    function countBy(data, field) {
+      const counts = {};
+
+      data.forEach(item => {
+        const value = item[field] || "Unknown";
+        counts[value] = (counts[value] || 0) + 1;
+      });
+
+      return counts;
+    }
+
+    function createChart(canvasId, label, counts, type = "bar") {
+      const ctx = document.getElementById(canvasId);
+
+      new Chart(ctx, {
+        type,
+        data: {
+          labels: Object.keys(counts),
+          datasets: [{
+            label,
+            data: Object.values(counts)
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: type !== "bar"
+            }
+          },
+          scales: type === "bar" ? {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0
+              }
+            }
+          } : {}
+        }
+      });
+    }
+
+    function updateCards(data) {
+      document.getElementById("totalDocs").textContent = data.length;
+
+      const highRiskCount = data.filter(row =>
+        (row.risk_level || "").toLowerCase() === "high"
+      ).length;
+
+      const confidentialCount = data.filter(row =>
+        (row.sensitivity || "").toLowerCase() === "confidential"
+      ).length;
+
+      const confidenceValues = data
+        .map(row => Number(row.confidence_score))
+        .filter(value => !isNaN(value));
+
+      const avgConfidence = confidenceValues.length
+        ? confidenceValues.reduce((a, b) => a + b, 0) / confidenceValues.length
+        : 0;
+
+      document.getElementById("highRisk").textContent = highRiskCount;
+      document.getElementById("confidentialDocs").textContent = confidentialCount;
+      document.getElementById("avgConfidence").textContent =
+        Math.round(avgConfidence * 100) + "%";
+    }
+
+    function updateRecentTable(data) {
+      const tableBody = document.getElementById("recentTable");
+
+      const recent = [...data]
+        .reverse()
+        .slice(0, 10);
+
+      tableBody.innerHTML = recent.map(row => `
+        <tr>
+          <td>${row.processed_at || ""}</td>
+          <td>${row.filename || ""}</td>
+          <td>${row.classification || ""}</td>
+          <td>${row.financial_department || ""}</td>
+          <td>${row.risk_level || ""}</td>
+          <td class="summary">${row.summary || ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function initDashboard() {
+      const data = await loadCSV();
+
+      updateCards(data);
+
+      createChart(
+        "classificationChart",
+        "Classification",
+        countBy(data, "classification"),
+        "bar"
+      );
+
+      createChart(
+        "departmentChart",
+        "Department",
+        countBy(data, "financial_department"),
+        "bar"
+      );
+
+      createChart(
+        "riskChart",
+        "Risk Level",
+        countBy(data, "risk_level"),
+        "pie"
+      );
+
+      createChart(
+        "sensitivityChart",
+        "Sensitivity",
+        countBy(data, "sensitivity"),
+        "pie"
+      );
+
+      updateRecentTable(data);
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Financial Department - Invoice Notice
+
+Document Type: Invoice
+Vendor: ABC Company
+Client: MN Trading Ltd.
+Invoice Number: INV-2026-0510
+Invoice Date: 2026-05-10
+Payment Due Date: 2026-05-20
+Amount Due: $500
+
+ABC Company requests payment of $500 for monthly accounting software services provided to MN Trading Ltd. The invoice should be reviewed by Accounts Payable and processed before the due date.
+
+Recommended action: Verify the invoice against procurement records, approve the payment, and record the expense in the accounts payable ledger.

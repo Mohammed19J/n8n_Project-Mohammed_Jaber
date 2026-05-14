@@ -1,0 +1,853 @@
+{
+  "name": "Project",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.name}}",
+                    "rightValue": "=.pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "endsWith"
+                    },
+                    "id": "53b4f4b4-5279-45dc-bcf3-48087ff71eea"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "149c6939-3c7a-4219-9a24-56e34b4c7345",
+                    "leftValue": "={{$json.name}}",
+                    "rightValue": "=.docx",
+                    "operator": {
+                      "type": "string",
+                      "operation": "endsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "490037ff-f5e8-4787-8708-96ed7bf735bf",
+                    "leftValue": "={{$json.name}}",
+                    "rightValue": "=.txt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "endsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        0
+      ],
+      "id": "59de7553-7d06-44a8-a6e6-0bdc559add00",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1kP-pQVXucog9rcvuRGL4Zwkzv5YdVJXW",
+          "mode": "list",
+          "cachedResultName": "incoming_docs",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1kP-pQVXucog9rcvuRGL4Zwkzv5YdVJXW"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1408,
+        16
+      ],
+      "id": "188f3513-3c2d-4c78-98e7-4d8abffd3fc2",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "O68V28C27sgMD6g6",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1136,
+        16
+      ],
+      "id": "fa2b635f-5773-4b51-a46e-61b6f742a857",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "O68V28C27sgMD6g6",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -656,
+        192
+      ],
+      "id": "22b7cf48-4f7e-4989-bac7-b89e38f94f28",
+      "name": "Extract from Text"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/extract-docx",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -656,
+        16
+      ],
+      "id": "1cf9abf9-75a7-4a3d-84b5-415e815ff710",
+      "name": "Docx Extractor HTTP"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -336,
+        0
+      ],
+      "id": "2cbcc09c-431b-4b94-ae83-d21b661460c4",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1xJOQNGROjZWjS5SSDX4aB-txepboRwRfwWsKZ9sNm0k",
+          "mode": "list",
+          "cachedResultName": "Financial_Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xJOQNGROjZWjS5SSDX4aB-txepboRwRfwWsKZ9sNm0k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xJOQNGROjZWjS5SSDX4aB-txepboRwRfwWsKZ9sNm0k/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "document_id",
+              "displayName": "document_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filename",
+              "displayName": "filename",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_type",
+              "displayName": "file_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "classification",
+              "displayName": "classification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "financial_department",
+              "displayName": "financial_department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence_score",
+              "displayName": "confidence_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "adjusted_confidence_score",
+              "displayName": "adjusted_confidence_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "routing_tag",
+              "displayName": "routing_tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sensitivity",
+              "displayName": "sensitivity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action_items",
+              "displayName": "action_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "entities",
+              "displayName": "entities",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "financial_metrics",
+              "displayName": "financial_metrics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        -336
+      ],
+      "id": "0989077f-880d-4b98-8c44-d1a5194353f9",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wp65ttwtwKV4AJp1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "mohammed.jaber1902@gmail.com",
+        "subject": "={{ \"Document summary: \" + $json.filename }}",
+        "message": "={{ \"<h2>Document Summary</h2>\" + \"<p><b>File:</b> \" + $json.filename + \"</p>\" + \"<p><b>Classification:</b> \" + $json.classification + \"</p>\" + \"<p><b>Department:</b> \" + $json.financial_department + \"</p>\" + \"<hr>\" + \"<p>\" + $json.summary + \"</p>\" + \"<hr>\" + \"<p><i>Sent automatically by n8n + Gemini Document Analyst</i></p>\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        336
+      ],
+      "id": "9747a677-9461-4dbf-8429-0050a2b8bdc3",
+      "name": "Send a message",
+      "webhookId": "8aff5b1d-1ce1-4640-aa5b-14a896bedf82",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EDL3shEEi5FGCNkQ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "={{ JSON.stringify($json, null, 2) }}",
+        "name": "={{ $json.filename.replace(/\\.[^/.]+$/, \"\") + \"_analysis.json\" }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1cu59fpVWQdFn44e6GaDAWkiAHXZaam9O",
+          "mode": "list",
+          "cachedResultName": "output_docs",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1cu59fpVWQdFn44e6GaDAWkiAHXZaam9O"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        -176
+      ],
+      "id": "f7ee4a59-c48d-4121-8ae1-723befa72cdd",
+      "name": "Create JSON File",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "O68V28C27sgMD6g6",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createFromText",
+        "content": "={{ \n\"# Document Analysis Report\\n\\n\" +\n\"## File\\n\" +\n\"- Document ID: \" + $json.document_id + \"\\n\" +\n\"- Filename: \" + $json.filename + \"\\n\" +\n\"- File type: \" + $json.file_type + \"\\n\" +\n\"- Processed at: \" + $json.processed_at + \"\\n\\n\" +\n\n\"## Classification\\n\" +\n\"- Classification: \" + $json.classification + \"\\n\" +\n\"- Department: \" + $json.financial_department + \"\\n\" +\n\"- Sentiment: \" + $json.sentiment + \"\\n\" +\n\"- Sensitivity: \" + $json.sensitivity + \"\\n\" +\n\"- Routing tag: \" + $json.routing_tag + \"\\n\" +\n\"- Risk level: \" + $json.risk_level + \"\\n\\n\" +\n\n\"## Summary\\n\" +\n$json.summary + \"\\n\\n\" +\n\n\"## Action Items\\n\" +\n$json.action_items + \"\\n\\n\" +\n\n\"## Entities\\n\" +\n$json.entities + \"\\n\\n\" +\n\n\"## Confidence\\n\" +\n\"- Confidence score: \" + $json.confidence_score + \"\\n\" +\n\"- Adjusted confidence score: \" + $json.adjusted_confidence_score + \"\\n\\n\" +\n\n\"## Financial Metrics\\n\" +\n$json.financial_metrics\n}}",
+        "name": "={{ $json.filename.replace(/\\.[^/.]+$/, \"\") + \"_summary.md\" }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1cu59fpVWQdFn44e6GaDAWkiAHXZaam9O",
+          "mode": "list",
+          "cachedResultName": "output_docs",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1cu59fpVWQdFn44e6GaDAWkiAHXZaam9O"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        176
+      ],
+      "id": "1a377164-2bd0-4cc1-876d-afad2c695eb1",
+      "name": "Created Markdown File",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "O68V28C27sgMD6g6",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/extract-pdf",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -656,
+        -176
+      ],
+      "id": "84d06e32-e75b-4151-b76d-e3905a7f8ce2",
+      "name": "PDF Extractor HTTP"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  contents: [\n    {\n      parts: [\n        {\n          text: $json.prompt\n        }\n      ]\n    }\n  ],\n  generationConfig: {\n    temperature: 0.2,\n    responseMimeType: \"application/json\"\n  }\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        16
+      ],
+      "id": "76f0dd02-7717-485d-b9c9-01148ccbb829",
+      "name": "Gemini API",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "1BVzHSk2BLdZhXHz",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst driveItem = items.find(item => item.json.name || item.json.fileExtension);\nconst textItem = items.find(item => item.json.data || item.json.text || item.json.extracted_text);\n\nconst filename = driveItem?.json.name || textItem?.json.filename || \"unknown\";\nconst file_type = filename.split(\".\").pop().toLowerCase();\n\nconst extracted_text =\n  textItem?.json.data ||\n  textItem?.json.text ||\n  textItem?.json.extracted_text ||\n  \"\";\n\nconst prompt = `\nYou are a financial document intelligence assistant.\n\nYou will receive:\n1. The file name\n2. The file type\n3. The extracted document text\n\nAnalyze the document and return ONLY valid JSON.\nDo not use markdown.\nDo not explain anything.\nDo not wrap the JSON in code blocks.\n\nReturn this exact JSON structure:\n\n{\n  \"filename\": \"the exact filename provided in the input\",\n  \"file_type\": \"the exact file type provided in the input\",\n  \"summary\": \"2-3 sentence summary of the financial document\",\n  \"classification\": \"one of: [financial_report, budget_proposal, expense_report, invoice, accounting_statement, earnings_summary, tax_document, other]\",\n  \"sentiment\": \"one of: [positive, neutral, negative]\",\n  \"entities\": {\n    \"people\": [],\n    \"organizations\": [],\n    \"dates\": [],\n    \"amounts\": []\n  },\n  \"financial_details\": {\n    \"revenue\": [],\n    \"expenses\": [],\n    \"profit\": [],\n    \"loss\": [],\n    \"budget\": [],\n    \"taxes\": [],\n    \"payment_due\": []\n  },\n  \"risk_level\": \"one of: [low, medium, high]\",\n  \"action_items\": [],\n  \"confidence_score\": 0.0\n}\n\nRules:\n- Copy filename and file_type exactly from the input metadata.\n- Focus on financial values, expenses, budgets, revenues, profits, losses, due dates, and payment obligations.\n- Extract every monetary amount into entities.amounts.\n- confidence_score must be a number between 0.0 and 1.0.\n- Return strictly valid JSON only.\n\nInput metadata:\nFilename: ${filename}\nFile type: ${file_type}\n\nDocument text:\n${extracted_text}\n`;\n\nreturn [\n  {\n    json: {\n      filename,\n      file_type,\n      extracted_text,\n      prompt\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        16
+      ],
+      "id": "a45d3cea-fcda-45f0-be4c-7d6047225b68",
+      "name": "Build Gemini Prompt"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.candidates[0].content.parts[0].text;\n\nconst cleanText = text\n  .replace(/```json/g, \"\")\n  .replace(/```/g, \"\")\n  .trim();\n\nconst parsed = JSON.parse(cleanText);\n\nreturn [\n  {\n    json: {\n      filename: parsed.filename,\n      file_type: parsed.file_type,\n      summary: parsed.summary,\n      classification: parsed.classification,\n      sentiment: parsed.sentiment,\n      entities: parsed.entities || {},\n      financial_details: parsed.financial_details || {},\n      risk_level: parsed.risk_level || \"low\",\n      action_items: Array.isArray(parsed.action_items)\n        ? parsed.action_items\n        : [parsed.action_items],\n      confidence_score: Number(parsed.confidence_score)\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        16
+      ],
+      "id": "d5ea87cd-1f04-4711-b657-d133eaa7044b",
+      "name": "Parse Gemini Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const gemini = $(\"Parse Gemini Response\").first().json;\nconst enrich = $(\"Enrich Metadata\").first().json;\n\nfunction joinList(value) {\n  if (!value) return \"\";\n  if (Array.isArray(value)) return value.join(\", \");\n  return String(value);\n}\n\nfunction formatEntities(entities = {}) {\n  return [\n    `People: ${joinList(entities.people) || \"None\"}`,\n    `Organizations: ${joinList(entities.organizations) || \"None\"}`,\n    `Dates: ${joinList(entities.dates) || \"None\"}`,\n    `Amounts: ${joinList(entities.amounts) || \"None\"}`\n  ].join(\" | \");\n}\n\nfunction formatFinancialDetails(details = {}) {\n  return [\n    `Revenue: ${joinList(details.revenue) || \"None\"}`,\n    `Expenses: ${joinList(details.expenses) || \"None\"}`,\n    `Profit: ${joinList(details.profit) || \"None\"}`,\n    `Loss: ${joinList(details.loss) || \"None\"}`,\n    `Budget: ${joinList(details.budget) || \"None\"}`,\n    `Taxes: ${joinList(details.taxes) || \"None\"}`,\n    `Payment due: ${joinList(details.payment_due) || \"None\"}`\n  ].join(\" | \");\n}\n\nfunction formatBusinessDetails(details = {}) {\n  return [\n    `Vendor: ${joinList(details.vendor) || \"None\"}`,\n    `Customer: ${joinList(details.customer) || \"None\"}`,\n    `Contract terms: ${joinList(details.contract_terms) || \"None\"}`,\n    `Payment terms: ${joinList(details.payment_terms) || \"None\"}`,\n    `Deliverables: ${joinList(details.deliverables) || \"None\"}`,\n    `Deadlines: ${joinList(details.deadlines) || \"None\"}`,\n    `Approval requirements: ${joinList(details.approval_requirements) || \"None\"}`\n  ].join(\" | \");\n}\n\nreturn [\n  {\n    json: {\n      ...gemini,\n      ...enrich,\n\n      // Human-readable versions for Google Sheets / Gmail / Markdown\n      entities: formatEntities(gemini.entities),\n      action_items: joinList(gemini.action_items),\n\n      financial_details: gemini.financial_details\n        ? formatFinancialDetails(gemini.financial_details)\n        : \"\",\n\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        16
+      ],
+      "id": "64e32c27-c2a3-4fd2-9b42-edc51924723c",
+      "name": "Combine Gemini Enrich"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/enrich",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    filename: $json.filename,\n    file_type: $json.file_type,\n    classification: $json.classification,\n    sentiment: $json.sentiment,\n    confidence_score: Number($json.confidence_score),\n    summary: $json.summary,\n    entities: $json.entities,\n    action_items: Array.isArray($json.action_items)\n      ? $json.action_items\n      : [$json.action_items]\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        544,
+        16
+      ],
+      "id": "50b6b17c-7ca0-4953-8052-4bd4b8530aaf",
+      "name": "Enrich Metadata"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "90592c12-324f-4388-8936-a727c86a67f1",
+              "leftValue": "={{$json.sensitivity}}",
+              "rightValue": "confidential",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "6c3d55f2-c33c-42bd-aba5-688626ad73ec",
+              "leftValue": "={{$json.risk_level}}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1104,
+        16
+      ],
+      "id": "f82e3a3c-d1dd-4f8c-9486-1f60f1600afa",
+      "name": "Check Sensitivity Alert"
+    },
+    {
+      "parameters": {
+        "sendTo": "mzmz441@gmail.com",
+        "subject": "={{ \"URGENT Financial Alert: \" + $json.filename }}",
+        "message": "={{ \"<h2 style='color:#b91c1c;'>High Priority Financial Document Alert</h2>\" +  \"<p>A sensitive or high-risk financial document was detected and requires review.</p>\" +  \"<hr>\" +  \"<p><b>File:</b> \" + $json.filename + \"</p>\" + \"<p><b>Classification:</b> \" + $json.classification + \"</p>\" + \"<p><b>Department:</b> \" + $json.financial_department + \"</p>\" + \"<p><b>Sensitivity:</b> \" + $json.sensitivity + \"</p>\" + \"<p><b>Risk level:</b> \" + $json.risk_level + \"</p>\" + \"<p><b>Routing tag:</b> \" + $json.routing_tag + \"</p>\" + \"<p><b>Processed at:</b> \" + $json.processed_at + \"</p>\" +  \"<h3>Summary</h3>\" + \"<p>\" + $json.summary + \"</p>\" +  \"<h3>Action Items</h3>\" + \"<p>\" + $json.action_items + \"</p>\" +  \"<hr>\" + \"<p><b>Recommended action:</b> Review this document immediately before approval or processing.</p>\" +  \"<p><i>Sent automatically by n8n Sensitivity Alerting</i></p>\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        16
+      ],
+      "id": "8638ec8f-b317-403a-adc5-611fff74af58",
+      "name": "Send Sensitivity Alert",
+      "webhookId": "0741609b-a625-4e7f-8d67-695d61680958",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EDL3shEEi5FGCNkQ",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "PDF Extractor HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Docx Extractor HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from Text": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Docx Extractor HTTP": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Build Gemini Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "PDF Extractor HTTP": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini API": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Gemini Prompt": {
+      "main": [
+        [
+          {
+            "node": "Gemini API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Gemini Response": {
+      "main": [
+        [
+          {
+            "node": "Enrich Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Gemini Enrich": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create JSON File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Created Markdown File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Sensitivity Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Metadata": {
+      "main": [
+        [
+          {
+            "node": "Combine Gemini Enrich",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Sensitivity Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Sensitivity Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9c5ae7bc-1b2a-4b85-bfb9-8877591ae5bf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c996902e361e56cf80452d2b117fc019ed818db0cd264de0af7caeda33d75a65"
+  },
+  "id": "gbrNZueb2rFfXh9c",
+  "tags": []
+}
